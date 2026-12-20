@@ -799,11 +799,7 @@ def force_zero(p_values, p_alt_values):
             ccontinue = False
    
     q_alt1_values_hash = dict(sorted(q_alt1_values_hash.items(), key=lambda item: item[1]))
-    q_values.sort()   ## beware of complex values
-
-### https://deepblue.lib.umich.edu/items/80a3d22b-2022-435e-9bcb-360f281fb998
-###########3 https://arxiv.org/abs/2202.01837  Oscillation of the remainder term in the prime number theorem of Beurling, "caused by a given zeta-zero"
-## Szilárd Gy. Révész
+    q_values.sort()   # beware of complex values
 
     M = len(q_alt1_values_hash)
     q_alt1_values = np.zeros(M, dtype=complex)
