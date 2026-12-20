@@ -1222,10 +1222,6 @@ beurling_config.update({
     'arr_M': arr_M,
 })
 
-
-##force_zero(p_values, q_values) ######## <<<<<<<<<<<<<<
-##exit("caca")
-
 s_list = ()  
 for t in (40.918719012147495187, ): 
     s_list =  (*s_list, (0.60 + t*1j)) 
