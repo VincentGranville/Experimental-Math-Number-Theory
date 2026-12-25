@@ -1,0 +1,457 @@
+$ py twins9_z.py
+[1] We need q < q_max, by changing residues accordingly; q_init is insanely large if n > 30.
+[2] Residue r_k cannot be 1 or p_k - 1 where p_k is k-th prime; p_1 = 2, p_2 = 3.
+
+If [1] and [2] satisfied, then q-1, q+1 are twin primes; r_k is a residue modulo p_k.Because of [2], r_1 = r_2 = 0. To increase success rate, try all admissible vallues for r_3, r_4, r_5, r_6 (most of them are) and set offset = 6 (with n > offset); use my algo to very efficiently find suitable r_7, r_8, ..., r_n given r_1, ..., r_6. If my algo can produce increasingingly large valid q as n increases, then there are infinitely many twin primes. This is an open computer science question, of the same caliber as P vs NP. The biggest challenge is to get a q that is small enough (extremely small compared to q_init) to satisfy [1], yet slowly grows to infinity with n. The congruential constrainsts [2] are a much smaller issue, rarely violated. In essence, we are dealing with an integer linear programming (ILP) problem, solved with ad-hoc very fast algorithm and gigantic integers with exact precision. Finding q < q_max is like finding a needle in a haystack. Yet absolutely all twin primes can be found with my framework, there are no exceptions. My innovative algorithm, inspired by the triangles in Gilbreath's conjecture, makes it sounds like it is easy to find many tiny, valid q's that grow with n, at least from a theoretical standpoint. And it seems to get easier as n increases. No proof yet, just heuristics.
+
+By choosing initial residues r_k half-way between 2 and p_k -2, we minimize the risk associated with [2] as we need very few rows in the 'Gilbreath' triangle to reach [1]: each new row iteratively increases or decreases one ot two r_k by just 1. The values in the triangle rows are not the residues but some very large integers at the top, and small ones at the bottom. These values determine the residues, not the other way around. And that's where the secret sauce lies.
+
+... q = dot_product(residues, arr_coeff) modulo M.
+... n = number of elements in residues.
+... q_max = (p_{n+1})^2.
+... M = p_1 x p_2 x ... x p_n.
+... arr_coeff depends on n only
+... arr_coeff obtained via Gauss algo to solve Chinese Remainder Theorem.
+
+In my example with q_init = 17790, both q_init - 1 and q_init + 1 are prime, thus we have a twin pair at the very start. However this is still considered a failure as it violates [1]. It just produces a twin pair by chance, not by design. There is no primilarity test in my method, so it would not be able to tell if 17789 and 17791 are prime. But twin prime status is guaranteed if [1] and [2] are satisfied.
+
+> create_start_twin_vector:
+
+start_twin_idx : 3
+start_twin     : 18
+bound          : 1369 = (p_{n+1})^2
+start_twin < bound ( 18 < 1369 ), we are good to go
+start_twin_vector:  [0, 0, 3, 4, 7, 5, 1, 18, 18, 18]
+
+
+TWINS: Building seed vectors
+
+------ LEVEL 0: loss =  3928800648 | target: q < 961
+
+init_loss      : 3928800648
+len(arr_diff)  : 7
+arr_diff[0:10] : [588153930, 1522280760, 2677114440, 2772725670, 3064591530, 3094201110, 5474355810]
+Elapsed time: 0.001195 seconds
+TWINS: starting layering
+
+
+------ LEVEL 1: loss =  3928800648 | target: q < 961
+
+len(arr_dif) = 31
+arr_diff[0:10] = [29609580, 59219160, 88828740, 95611230, 191222460, 286833690, 291865860, 583731720, 588153930, 875597580]
+
+init_loss             : 3928800648.0
+previous loss         : 4209278046.0
+new loss              : 3928800648.0
+log(loss/init_loss)   :   0.00
+
+max_diff              : 3648323250.0
+len(diff_candidates)  : 24
+diff_candidates[-10:] : [2677114440.0, 2772725670.0, 2802380490.0, 2963948130.0, 3064591530.0, 3094201110.0, 3153420270.0, 3390534420.0, 3464501040.0, 3648323250.0]
+loss_candidates[-10:] : [1251686208.0, 1156074978.0, 1126420158.0, 964852518.0, 864209118.0, 834599538.0, 775380378.0, 538266228.0, 464299608.0, 280477398.0]
+
+
+
+------ LEVEL 2: loss =  280477398 | target: q < 961
+
+len(arr_dif) = 123
+arr_diff[0:10] = [4422210, 5032170, 6782490, 8844420, 10064340, 13266630, 13564980, 15096510, 20347470, 29609580]
+
+init_loss             : 3928800648.0
+previous loss         : 323840646.0
+new loss              : 280477398.0
+log(loss/init_loss)   :  -2.64
+
+max_diff              : 237114150.0
+len(diff_candidates)  : 28
+diff_candidates[-10:] : [175587750.0, 177657480.0, 183822210.0, 191222460.0, 201286800.0, 211462020.0, 220706850.0, 221899860.0, 226472400.0, 237114150.0]
+loss_candidates[-10:] : [104889648.0, 102819918.0, 96655188.0, 89254938.0, 79190598.0, 69015378.0, 59770548.0, 58577538.0, 54004998.0, 43363248.0]
+
+
+
+------ LEVEL 3: loss =  43363248 | target: q < 961
+
+len(arr_dif) = 300
+arr_diff[0:10] = [45240, 90480, 114660, 135720, 180960, 197340, 229320, 271440, 298350, 343980]
+
+init_loss             : 3928800648.0
+previous loss         : 43478886.0
+new loss              : 43363248.0
+log(loss/init_loss)   :  -4.51
+
+max_diff              : 43247610.0
+len(diff_candidates)  : 90
+diff_candidates[-10:] : [33202620.0, 34593300.0, 37889280.0, 38793300.0, 39070080.0, 40559220.0, 41021190.0, 42410160.0, 42567000.0, 43247610.0]
+loss_candidates[-10:] : [10160628.0, 8769948.0, 5473968.0, 4569948.0, 4293168.0, 2804028.0, 2342058.0, 953088.0, 796248.0, 115638.0]
+
+
+
+------ LEVEL 4: loss =  115638 | target: q < 961
+
+len(arr_dif) = 300
+arr_diff[0:10] = [780, 1560, 1950, 2340, 2970, 3900, 4410, 4530, 4680, 5850]
+
+init_loss             : 3928800648.0
+previous loss         : 117636.0
+new loss              : 115638.0
+log(loss/init_loss)   : -10.43
+
+max_diff              : 113640.0
+len(diff_candidates)  : 59
+diff_candidates[-10:] : [85800.0, 91530.0, 92310.0, 95160.0, 95940.0, 100980.0, 101160.0, 110880.0, 111450.0, 113640.0]
+loss_candidates[-10:] : [29838.0, 24108.0, 23328.0, 20478.0, 19698.0, 14658.0, 14478.0, 4758.0, 4188.0, 1998.0]
+
+
+
+------ LEVEL 5: loss =  1998 | target: q < 961
+
+len(arr_dif) = 300
+arr_diff[0:10] = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300]
+
+init_loss             : 3928800648.0
+previous loss         : 2106.0
+new loss              : 1998.0
+log(loss/init_loss)   : -14.49
+
+max_diff              : 1890.0
+len(diff_candidates)  : 19
+diff_candidates[-10:] : [630.0, 720.0, 1140.0, 1170.0, 1380.0, 1650.0, 1770.0, 1800.0, 1860.0, 1890.0]
+loss_candidates[-10:] : [1368.0, 1278.0, 858.0, 828.0, 618.0, 348.0, 228.0, 198.0, 138.0, 108.0]
+
+
+
+------ LEVEL 6: loss =  108 | target: q < 961
+
+len(arr_dif) = 300
+arr_diff[0:10] = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300]
+
+init_loss             : 3928800648.0
+previous loss         : 216.0
+new loss              : 108.0
+log(loss/init_loss)   : -17.41
+
+max_diff              : 1890.0
+len(diff_candidates)  : 0
+diff_candidates[-10:] : []
+loss_candidates[-10:] : []
+
+
+
+------ LEVEL 7: loss =  108 | target: q < 961
+
+len(arr_dif) = 300
+arr_diff[0:10] = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300]
+
+init_loss             : 3928800648.0
+previous loss         : 216.0
+new loss              : 108.0
+log(loss/init_loss)   : -17.41
+
+max_diff              : 1890.0
+len(diff_candidates)  : 0
+diff_candidates[-10:] : []
+loss_candidates[-10:] : []
+
+Elapsed time: 0.097757 seconds
+
+--------------------------------
+Parameters:
+--------------------------------
+
+mode: twin_primes
+
+From input_data:
+
+   dtype               : <class 'object'>
+   offset              : 3
+   truncate_mode       : greedy
+   n_levels            : 8
+   truncate            : 300
+   truncate_decay      : 1.0
+   constrained         : True
+   loss_type           : linear
+   hyper_weights       : ((-1, 1), (-2, 2), (-2, 3), (-3, 3))
+   nested              : False
+   nested_increment    : 1
+   arr_diff_value_type : diff
+   start_twin_idx      : 3
+   start_twin          : 18
+   q_max               : 961
+   M                   : 6469693230
+   lattice             : True
+   lattice_modulus     : 6469693230
+   overwrite           : False
+   n                   : 10
+   sigma_activation    : none
+
+From meta_data:
+
+   start_twin_idx      : 3
+   start_twin          : 18
+
+From pytorch_hyperparameters:
+
+
+--------------------------------
+Output summary:
+--------------------------------
+
+count1 = number of added neurons
+count2 = len(arr_diff)
+count3 = new admissible candidate diff
+
+layer  loss   max_loss max_diff   count1    count2    count3    births    eval    dist1    dist2
+ 0  &  1.00000 &  1.00000 &         7 &        7  &       0  &         0 & 0.0000  & 4.5000  & 4.5000\\
+ 1  &  0.07139 &  0.99246 &        31 &       31  &      24  &        24 & 0.0000  & 5.5000  & 0.0000\\
+ 2  &  0.01104 &  0.07026 &       123 &      123  &      28  &       120 & 0.0000  & 5.0000  & 0.0000\\
+ 3  &  0.00003 &  0.01101 &       533 &      300  &      90  &       488 & 0.0000  & 4.0000  & 0.5000\\
+ 4  &  0.00000 &  0.00003 &      1321 &      300  &      59  &      1196 & 0.0000  & 5.5000  & 12.0000\\
+ 5  &  0.00000 &  0.00000 &       744 &      300  &      19  &      1196 & 0.0000  & 92.5000  & 91.5000\\
+ 6  &  0.00000 &  0.00000 &       410 &      300  &       0  &      1196 & 0.0000  & 92.5000  & 0.0000\\
+ 7  &  0.00000 &  0.00000 &       362 &      300  &       0  &      1196 & 0.0000  & 92.5000  & 0.0000\\
+
+layer  best_vector
+ 0     [ 0.0000 0.0000 3.0000 3.0000 3.0000 6.0000 8.0000 9.0000 11.0000 12.0000 ]
+ 1     [ 0.0000 0.0000 3.0000 5.0000 3.0000 6.0000 8.0000 6.0000 11.0000 12.0000 ]
+ 2     [ 0.0000 0.0000 3.0000 5.0000 5.0000 6.0000 5.0000 4.0000 14.0000 12.0000 ]
+ 3     [ 0.0000 0.0000 3.0000 5.0000 6.0000 3.0000 4.0000 4.0000 17.0000 15.0000 ]
+ 4     [ 0.0000 0.0000 3.0000 17.0000 18.0000 9.0000 -8.0000 22.0000 -3.0000 -3.0000 ]
+ 5     [ 0.0000 0.0000 3.0000 17.0000 207.0000 -9.0000 -470.0000 241.0000 -168.0000 195.0000 ]
+ 6     [ 0.0000 0.0000 3.0000 17.0000 207.0000 -9.0000 -470.0000 241.0000 -168.0000 195.0000 ]
+ 7     [ 0.0000 0.0000 3.0000 17.0000 207.0000 -9.0000 -470.0000 241.0000 -168.0000 195.0000 ]
+
+ccccccccccccc 1
+ccccccccccccc 2
+ccccccccccccc 3
+ccccccccccccc 4
+ccccccccccccc 5
+ccccccccccccc 6
+ccccccccccccc 7
+
+--------------------------------
+Residue vectors and admissibility
+--------------------------------
+
+If admissible = True, all (q-1, q+1) with q < q_max are guaranteed primes
+Here, you chose admissible = N/A
+
+layer =  1 | loss = 3899191068 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 10 10 12 ]      | tmp_res = [ 3 3 6 8 10 10 12 ]
+layer =  1 | loss = 3869581488 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 11 9 12 ]       | tmp_res = [ 3 3 6 8 11 9 12 ]
+layer =  1 | loss = 3839971908 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 12 8 12 ]       | tmp_res = [ 3 3 6 8 12 8 12 ]
+layer =  1 | loss = 3833189418 | check = False | admissible = True  | valid = False | std_res = [ 2 3 6 8 9 11 13 ]       | tmp_res = [ 2 3 6 8 9 11 13 ]
+layer =  1 | loss = 3641966958 | check = False | admissible = True  | valid = False | std_res = [ 0 3 6 8 9 11 15 ]       | tmp_res = [ 0 3 6 8 9 11 15 ]
+layer =  1 | loss = 3636934788 | check = False | admissible = True  | valid = False | std_res = [ 4 3 6 8 8 11 12 ]       | tmp_res = [ 4 3 6 8 8 11 12 ]
+layer =  1 | loss = 3345068928 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 8 7 11 12 ]       | tmp_res = [ 5 3 6 8 7 11 12 ]
+layer =  1 | loss = 3340646718 | check = True  | admissible = True  | valid = False | std_res = [ 3 2 6 8 9 11 12 ]       | tmp_res = [ 3 2 6 8 9 11 12 ]
+layer =  1 | loss = 2994673818 | check = False | admissible = True  | valid = False | std_res = [ 3 4 6 7 9 11 12 ]       | tmp_res = [ 3 4 6 7 9 11 12 ]
+layer =  1 | loss = 2773966968 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 9 9 11 11 ]       | tmp_res = [ 3 3 6 9 9 11 11 ]
+layer =  1 | loss = 2406519888 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 7 9 11 12 ]       | tmp_res = [ 3 3 6 7 9 11 12 ]
+layer =  1 | loss = 2060546988 | check = True  | admissible = True  | valid = False | std_res = [ 3 5 6 6 9 11 12 ]       | tmp_res = [ 3 5 6 6 9 11 12 ]
+layer =  1 | loss = 1619133288 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 10 9 11 10 ]      | tmp_res = [ 3 3 6 10 9 11 10 ]
+layer =  1 | loss = 1548645948 | check = False | admissible = True  | valid = False | std_res = [ 3 3 5 8 9 12 12 ]       | tmp_res = [ 3 3 5 8 9 12 12 ]
+layer =  1 | loss = 1251686208 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 9 11 11 ]       | tmp_res = [ 3 3 6 8 9 11 11 ]
+layer =  1 | loss = 1156074978 | check = True  | admissible = True  | valid = False | std_res = [ 2 3 6 8 9 11 12 ]       | tmp_res = [ 2 3 6 8 9 11 12 ]
+layer =  1 | loss = 1126420158 | check = False | admissible = True  | valid = False | std_res = [ 3 6 6 5 9 11 12 ]       | tmp_res = [ 3 6 6 5 9 11 12 ]
+layer =  1 | loss = 964852518 | check = False | admissible = True  | valid = False | std_res = [ 0 3 6 8 9 11 14 ]       | tmp_res = [ 0 3 6 8 9 11 14 ]
+layer =  1 | loss = 864209118 | check = True  | admissible = True  | valid = False | std_res = [ 3 3 6 8 8 11 12 ]       | tmp_res = [ 3 3 6 8 8 11 12 ]
+layer =  1 | loss = 834599538 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 9 10 12 ]       | tmp_res = [ 3 3 6 8 9 10 12 ]
+layer =  1 | loss = 775380378 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 11 8 12 ]       | tmp_res = [ 3 3 6 8 11 8 12 ]
+layer =  1 | loss = 538266228 | check = False | admissible = True  | valid = False | std_res = [ 3 5 6 5 9 11 12 ]       | tmp_res = [ 3 5 6 5 9 11 12 ]
+layer =  1 | loss = 464299608 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 11 9 11 9 ]       | tmp_res = [ 3 3 6 11 9 11 9 ]
+layer =  1 | loss = 280477398 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 8 6 11 12 ]       | tmp_res = [ 5 3 6 8 6 11 12 ]
+layer =  2 | loss = 276055188 | check = False | admissible = True  | valid = False | std_res = [ 3 2 6 8 8 11 12 ]       | tmp_res = [ 3 2 6 8 8 11 12 ]
+layer =  2 | loss = 275445228 | check = False | admissible = True  | valid = False | std_res = [ 2 3 6 8 5 11 9 ]        | tmp_res = [ 9 3 6 8 5 11 9 ]
+layer =  2 | loss = 273694908 | check = False | admissible = True  | valid = False | std_res = [ 4 3 6 8 3 14 13 ]       | tmp_res = [ 4 3 6 8 3 14 13 ]
+layer =  2 | loss = 266912418 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 0 17 14 ]       | tmp_res = [ 3 3 6 8 0 17 14 ]
+layer =  2 | loss = 265380888 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 3 11 3 ]        | tmp_res = [ 17 3 6 8 3 11 3 ]
+layer =  2 | loss = 260129928 | check = False | admissible = True  | valid = False | std_res = [ 2 3 6 8 16 20 15 ]      | tmp_res = [ 2 3 6 8 -3 20 15 ]
+layer =  2 | loss = 250867818 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 8 7 10 12 ]       | tmp_res = [ 5 3 6 8 7 10 12 ]
+layer =  2 | loss = 221948148 | check = False | admissible = True  | valid = False | std_res = [ 2 4 6 7 9 11 12 ]       | tmp_res = [ 2 4 6 7 9 11 12 ]
+layer =  2 | loss = 221258238 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 8 8 9 12 ]        | tmp_res = [ 5 3 6 8 8 9 12 ]
+layer =  2 | loss = 221167758 | check = False | admissible = True  | valid = False | std_res = [ 0 9 6 2 6 11 12 ]       | tmp_res = [ 7 9 6 2 6 11 12 ]
+layer =  2 | loss = 209990058 | check = False | admissible = True  | valid = False | std_res = [ 5 3 5 6 6 12 14 ]       | tmp_res = [ 5 3 5 6 6 12 14 ]
+layer =  2 | loss = 191648658 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 8 9 8 12 ]        | tmp_res = [ 5 3 6 8 9 8 12 ]
+layer =  2 | loss = 184866168 | check = False | admissible = True  | valid = False | std_res = [ 4 3 6 8 6 11 13 ]       | tmp_res = [ 4 3 6 8 6 11 13 ]
+layer =  2 | loss = 171301188 | check = False | admissible = True  | valid = False | std_res = [ 2 3 6 8 0 17 15 ]       | tmp_res = [ 2 3 6 8 0 17 15 ]
+layer =  2 | loss = 162039078 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 8 10 7 12 ]       | tmp_res = [ 5 3 6 8 10 7 12 ]
+layer =  2 | loss = 139502718 | check = False | admissible = True  | valid = False | std_res = [ 5 3 4 4 6 13 16 ]       | tmp_res = [ 5 3 4 4 6 13 16 ]
+layer =  2 | loss = 132429498 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 8 11 6 12 ]       | tmp_res = [ 5 3 6 8 11 6 12 ]
+layer =  2 | loss = 118909758 | check = False | admissible = True  | valid = False | std_res = [ 2 0 6 11 6 11 14 ]      | tmp_res = [ 2 0 6 11 6 11 14 ]
+layer =  2 | loss = 104889648 | check = False | admissible = True  | valid = False | std_res = [ 3 6 6 5 15 11 12 ]      | tmp_res = [ -4 6 6 5 15 11 12 ]
+layer =  2 | loss = 102819918 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 8 12 5 12 ]       | tmp_res = [ 5 3 6 8 12 5 12 ]
+layer =  2 | loss = 96655188 | check = False | admissible = True  | valid = False | std_res = [ 0 3 6 5 3 11 15 ]       | tmp_res = [ 7 3 6 5 3 11 15 ]
+layer =  2 | loss = 89254938 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 8 6 11 14 ]       | tmp_res = [ 3 3 6 8 6 11 14 ]
+layer =  2 | loss = 79190598 | check = True  | admissible = True  | valid = False | std_res = [ 4 3 6 8 4 11 8 ]        | tmp_res = [ 11 3 6 8 4 11 8 ]
+layer =  2 | loss = 69015378 | check = False | admissible = True  | valid = False | std_res = [ 5 3 3 2 6 14 18 ]       | tmp_res = [ 5 3 3 2 6 14 18 ]
+layer =  2 | loss = 59770548 | check = True  | admissible = True  | valid = False | std_res = [ 5 2 6 10 6 11 11 ]      | tmp_res = [ 5 2 6 10 6 11 11 ]
+layer =  2 | loss = 58577538 | check = False | admissible = True  | valid = False | std_res = [ 5 8 6 9 6 11 3 ]        | tmp_res = [ 5 -3 6 26 6 11 3 ]
+layer =  2 | loss = 54004998 | check = False | admissible = True  | valid = False | std_res = [ 5 3 8 10 6 9 9 ]        | tmp_res = [ 5 3 8 10 6 9 9 ]
+layer =  2 | loss = 43363248 | check = False | admissible = True  | valid = False | std_res = [ 5 5 6 5 4 14 12 ]       | tmp_res = [ 5 5 6 5 4 14 12 ]
+layer =  3 | loss = 43248588 | check = True  | admissible = True  | valid = False | std_res = [ 5 9 6 10 9 9 18 ]       | tmp_res = [ 5 9 6 -7 9 9 18 ]
+layer =  3 | loss = 43182288 | check = False | admissible = True  | valid = False | std_res = [ 2 6 6 10 0 18 12 ]      | tmp_res = [ 9 17 6 -7 0 18 12 ]
+layer =  3 | loss = 43133928 | check = False | admissible = True  | valid = False | std_res = [ 5 2 6 15 14 4 24 ]      | tmp_res = [ 5 13 6 -19 14 4 24 ]
+layer =  3 | loss = 43064898 | check = False | admissible = True  | valid = False | std_res = [ 2 8 6 5 11 20 14 ]      | tmp_res = [ 9 8 6 5 -8 20 14 ]
+layer =  3 | loss = 42771228 | check = False | admissible = True  | valid = False | std_res = [ 3 5 6 10 5 14 27 ]      | tmp_res = [ 17 5 6 -7 -14 14 27 ]
+layer =  3 | loss = 42538578 | check = False | admissible = True  | valid = False | std_res = [ 5 5 4 5 10 9 15 ]       | tmp_res = [ 5 5 4 5 10 9 15 ]
+layer =  3 | loss = 42468198 | check = False | admissible = True  | valid = False | std_res = [ 3 3 6 5 6 9 18 ]        | tmp_res = [ 17 14 6 5 -32 32 18 ]
+layer =  3 | loss = 42170238 | check = False | admissible = True  | valid = False | std_res = [ 5 0 6 4 4 14 4 ]        | tmp_res = [ 5 0 6 21 4 14 4 ]
+layer =  3 | loss = 42143328 | check = False | admissible = True  | valid = False | std_res = [ 3 7 6 5 17 14 6 ]       | tmp_res = [ 17 7 6 5 -2 14 6 ]
+layer =  3 | loss = 41983428 | check = False | admissible = True  | valid = False | std_res = [ 4 3 6 7 2 10 12 ]       | tmp_res = [ 11 3 6 7 2 10 12 ]
+layer =  3 | loss = 41713908 | check = False | admissible = True  | valid = False | std_res = [ 5 5 2 5 16 4 18 ]       | tmp_res = [ 5 5 2 5 16 4 18 ]
+layer =  3 | loss = 41612928 | check = False | admissible = True  | valid = False | std_res = [ 0 5 6 5 2 17 16 ]       | tmp_res = [ 0 5 6 5 2 17 16 ]
+layer =  3 | loss = 41533368 | check = False | admissible = True  | valid = False | std_res = [ 2 8 6 5 14 14 3 ]       | tmp_res = [ 23 8 6 5 -5 14 3 ]
+layer =  3 | loss = 41301318 | check = True  | admissible = True  | valid = False | std_res = [ 2 3 6 5 11 11 11 ]      | tmp_res = [ 2 3 6 5 11 11 11 ]
+layer =  3 | loss = 40977228 | check = True  | admissible = True  | valid = False | std_res = [ 5 6 6 3 4 14 25 ]       | tmp_res = [ 5 -5 6 37 4 14 -4 ]
+layer =  3 | loss = 40492158 | check = False | admissible = True  | valid = False | std_res = [ 0 3 5 11 4 14 9 ]       | tmp_res = [ 14 14 5 -6 4 14 9 ]
+layer =  3 | loss = 40300188 | check = False | admissible = True  | valid = False | std_res = [ 5 5 6 5 10 2 19 ]       | tmp_res = [ 33 5 6 5 10 2 -10 ]
+layer =  3 | loss = 40160958 | check = True  | admissible = True  | valid = False | std_res = [ 5 2 6 5 12 14 18 ]      | tmp_res = [ -9 2 6 5 12 14 18 ]
+layer =  3 | loss = 39883968 | check = False | admissible = True  | valid = False | std_res = [ 5 3 7 13 4 13 7 ]       | tmp_res = [ 5 3 7 13 4 13 7 ]
+layer =  3 | loss = 39862608 | check = False | admissible = True  | valid = False | std_res = [ 2 5 6 5 0 20 20 ]       | tmp_res = [ -5 5 6 5 0 20 20 ]
+layer =  3 | loss = 38941038 | check = True  | admissible = True  | valid = False | std_res = [ 3 4 6 5 6 14 12 ]       | tmp_res = [ 3 4 6 5 6 14 12 ]
+layer =  3 | loss = 38790708 | check = True  | admissible = True  | valid = False | std_res = [ 5 0 8 6 4 12 18 ]       | tmp_res = [ 5 11 8 -11 4 12 18 ]
+layer =  3 | loss = 38768658 | check = False | admissible = True  | valid = False | std_res = [ 5 5 6 5 13 19 8 ]       | tmp_res = [ 47 5 6 5 13 -4 -21 ]
+layer =  3 | loss = 38331078 | check = False | admissible = True  | valid = False | std_res = [ 2 5 6 5 3 14 9 ]        | tmp_res = [ 9 5 6 5 3 14 9 ]
+layer =  3 | loss = 38269368 | check = True  | admissible = True  | valid = False | std_res = [ 4 5 7 5 5 13 11 ]       | tmp_res = [ 4 5 7 5 5 13 11 ]
+layer =  3 | loss = 38112288 | check = False | admissible = True  | valid = False | std_res = [ 4 5 6 5 17 0 24 ]       | tmp_res = [ -10 5 6 5 -2 23 24 ]
+layer =  3 | loss = 37597698 | check = False | admissible = True  | valid = False | std_res = [ 5 6 8 5 4 12 10 ]       | tmp_res = [ 5 6 8 5 4 12 10 ]
+layer =  3 | loss = 37198518 | check = True  | admissible = True  | valid = False | std_res = [ 0 5 6 2 14 20 15 ]      | tmp_res = [ 7 5 6 2 -5 20 15 ]
+layer =  3 | loss = 37154058 | check = False | admissible = True  | valid = False | std_res = [ 4 7 6 14 14 19 12 ]     | tmp_res = [ 32 -4 6 14 -5 -4 12 ]
+layer =  3 | loss = 37111158 | check = True  | admissible = True  | valid = False | std_res = [ 0 7 6 5 16 14 3 ]       | tmp_res = [ 21 7 6 5 -3 14 3 ]
+layer =  3 | loss = 35879508 | check = False | admissible = True  | valid = False | std_res = [ 0 5 2 5 3 14 12 ]       | tmp_res = [ -7 5 2 5 22 14 12 ]
+layer =  3 | loss = 35707548 | check = True  | admissible = True  | valid = False | std_res = [ 2 8 6 0 12 2 22 ]       | tmp_res = [ -5 -3 6 17 12 2 22 ]
+layer =  3 | loss = 35480958 | check = False | admissible = True  | valid = False | std_res = [ 2 7 6 3 16 8 9 ]        | tmp_res = [ 2 7 6 3 16 8 9 ]
+layer =  3 | loss = 35311428 | check = False | admissible = True  | valid = False | std_res = [ 5 9 9 14 4 11 13 ]      | tmp_res = [ 5 9 9 -3 4 11 13 ]
+layer =  3 | loss = 34218168 | check = False | admissible = True  | valid = False | std_res = [ 5 6 10 7 4 10 24 ]      | tmp_res = [ 5 17 10 -27 4 10 24 ]
+layer =  3 | loss = 34126638 | check = False | admissible = True  | valid = False | std_res = [ 0 7 0 5 16 20 18 ]      | tmp_res = [ -7 -4 0 5 16 20 18 ]
+layer =  3 | loss = 34118418 | check = False | admissible = True  | valid = False | std_res = [ 5 4 9 13 4 11 5 ]       | tmp_res = [ 5 4 9 13 4 11 5 ]
+layer =  3 | loss = 33718338 | check = False | admissible = True  | valid = False | std_res = [ 3 5 4 11 7 16 9 ]       | tmp_res = [ 3 5 4 11 7 16 9 ]
+layer =  3 | loss = 33422328 | check = False | admissible = True  | valid = False | std_res = [ 2 5 4 5 17 16 2 ]       | tmp_res = [ 23 5 4 5 -2 16 2 ]
+layer =  3 | loss = 33175488 | check = False | admissible = True  | valid = False | std_res = [ 3 5 8 5 6 12 10 ]       | tmp_res = [ 3 5 8 5 6 12 10 ]
+layer =  3 | loss = 33052068 | check = False | admissible = True  | valid = False | std_res = [ 0 5 10 5 10 10 14 ]     | tmp_res = [ -7 5 10 5 10 10 14 ]
+layer =  3 | loss = 32861328 | check = False | admissible = True  | valid = False | std_res = [ 3 5 6 5 11 9 7 ]        | tmp_res = [ -25 5 6 5 -8 32 36 ]
+layer =  3 | loss = 32721498 | check = False | admissible = True  | valid = False | std_res = [ 5 7 4 0 2 19 15 ]       | tmp_res = [ 5 7 4 0 2 19 15 ]
+layer =  3 | loss = 31879698 | check = True  | admissible = True  | valid = False | std_res = [ 4 4 6 6 16 19 27 ]      | tmp_res = [ -10 -7 6 23 16 -4 27 ]
+layer =  3 | loss = 31832148 | check = True  | admissible = True  | valid = False | std_res = [ 5 7 10 5 4 10 8 ]       | tmp_res = [ 5 7 10 5 4 10 8 ]
+layer =  3 | loss = 31820178 | check = False | admissible = True  | valid = False | std_res = [ 5 5 0 3 4 0 15 ]        | tmp_res = [ 5 5 0 3 4 23 15 ]
+layer =  3 | loss = 30859068 | check = False | admissible = True  | valid = False | std_res = [ 2 9 6 5 9 14 23 ]       | tmp_res = [ 37 9 6 5 -10 14 -6 ]
+layer =  3 | loss = 30834648 | check = False | admissible = True  | valid = False | std_res = [ 5 9 0 14 4 20 21 ]      | tmp_res = [ 5 9 0 -3 4 20 21 ]
+layer =  3 | loss = 30733488 | check = False | admissible = True  | valid = False | std_res = [ 2 5 6 4 0 14 13 ]       | tmp_res = [ 9 5 6 4 0 14 13 ]
+layer =  3 | loss = 30069708 | check = False | admissible = True  | valid = False | std_res = [ 4 9 6 6 4 14 14 ]       | tmp_res = [ -3 -13 6 23 4 14 14 ]
+layer =  3 | loss = 29798268 | check = False | admissible = True  | valid = False | std_res = [ 3 5 6 5 17 20 14 ]      | tmp_res = [ 3 5 6 5 -2 20 14 ]
+layer =  3 | loss = 29446128 | check = True  | admissible = True  | valid = False | std_res = [ 5 8 10 3 4 10 21 ]      | tmp_res = [ 5 -3 10 37 4 10 -8 ]
+layer =  3 | loss = 29201568 | check = False | admissible = True  | valid = False | std_res = [ 4 0 6 5 12 9 18 ]       | tmp_res = [ 11 11 6 5 -26 32 18 ]
+layer =  3 | loss = 28562748 | check = False | admissible = True  | valid = False | std_res = [ 4 5 6 11 10 14 10 ]     | tmp_res = [ -3 5 6 11 10 14 10 ]
+layer =  3 | loss = 28451868 | check = False | admissible = True  | valid = False | std_res = [ 4 5 3 5 14 17 26 ]      | tmp_res = [ 32 5 3 5 -5 17 -3 ]
+layer =  3 | loss = 28081608 | check = False | admissible = True  | valid = False | std_res = [ 2 5 9 5 7 11 9 ]        | tmp_res = [ 2 5 9 5 7 11 9 ]
+layer =  3 | loss = 27610368 | check = False | admissible = True  | valid = False | std_res = [ 2 5 6 5 5 18 19 ]       | tmp_res = [ -40 5 6 5 -14 41 48 ]
+layer =  3 | loss = 26297628 | check = False | admissible = True  | valid = False | std_res = [ 0 5 6 5 13 3 22 ]       | tmp_res = [ -7 5 6 5 -6 26 22 ]
+layer =  3 | loss = 25203678 | check = False | admissible = True  | valid = False | std_res = [ 3 5 6 5 7 2 10 ]        | tmp_res = [ 45 5 6 5 7 2 -19 ]
+layer =  3 | loss = 24869058 | check = False | admissible = True  | valid = False | std_res = [ 4 5 6 13 15 9 21 ]      | tmp_res = [ 11 5 6 -4 -23 32 21 ]
+layer =  3 | loss = 24839028 | check = False | admissible = True  | valid = False | std_res = [ 4 5 6 5 5 17 6 ]        | tmp_res = [ 11 5 6 5 24 -6 6 ]
+layer =  3 | loss = 23966598 | check = False | admissible = True  | valid = False | std_res = [ 5 7 6 15 17 0 12 ]      | tmp_res = [ 5 7 6 -2 -2 23 12 ]
+layer =  3 | loss = 23422938 | check = False | admissible = True  | valid = False | std_res = [ 0 0 6 15 4 14 15 ]      | tmp_res = [ -7 -22 6 32 4 14 15 ]
+layer =  3 | loss = 23234568 | check = False | admissible = True  | valid = False | std_res = [ 0 5 6 5 0 14 0 ]        | tmp_res = [ 21 5 6 5 0 14 0 ]
+layer =  3 | loss = 23015778 | check = False | admissible = True  | valid = False | std_res = [ 2 5 6 5 14 0 15 ]       | tmp_res = [ 2 5 6 5 -5 23 15 ]
+layer =  3 | loss = 23012808 | check = False | admissible = True  | valid = False | std_res = [ 0 5 0 10 8 20 3 ]       | tmp_res = [ -7 5 0 -7 8 20 32 ]
+layer =  3 | loss = 21889068 | check = False | admissible = True  | valid = False | std_res = [ 5 3 6 4 4 14 13 ]       | tmp_res = [ 5 3 6 4 4 14 13 ]
+layer =  3 | loss = 21673788 | check = False | admissible = True  | valid = False | std_res = [ 3 4 6 12 13 14 0 ]      | tmp_res = [ -4 -7 6 29 13 14 0 ]
+layer =  3 | loss = 21162498 | check = False | admissible = True  | valid = False | std_res = [ 0 5 6 14 13 14 9 ]      | tmp_res = [ -7 5 6 14 13 14 9 ]
+layer =  3 | loss = 20525628 | check = False | admissible = True  | valid = False | std_res = [ 4 2 6 15 4 14 8 ]       | tmp_res = [ 11 13 6 -2 4 14 8 ]
+layer =  3 | loss = 19942578 | check = False | admissible = True  | valid = False | std_res = [ 5 7 6 14 7 14 3 ]       | tmp_res = [ 5 7 6 14 7 14 3 ]
+layer =  3 | loss = 19207788 | check = False | admissible = True  | valid = False | std_res = [ 5 6 2 15 4 5 15 ]       | tmp_res = [ 5 17 15 -19 4 5 15 ]
+layer =  3 | loss = 15628758 | check = False | admissible = True  | valid = False | std_res = [ 5 2 2 12 4 5 20 ]       | tmp_res = [ 5 2 15 29 4 5 -9 ]
+layer =  3 | loss = 15576918 | check = False | admissible = True  | valid = False | std_res = [ 0 5 6 5 15 7 3 ]        | tmp_res = [ 14 5 6 5 34 -16 3 ]
+layer =  3 | loss = 15323028 | check = False | admissible = True  | valid = False | std_res = [ 0 6 6 10 3 14 8 ]       | tmp_res = [ -7 17 6 -7 22 14 8 ]
+layer =  3 | loss = 13762248 | check = False | admissible = True  | valid = False | std_res = [ 3 5 6 0 16 14 8 ]       | tmp_res = [ -11 5 6 17 16 14 8 ]
+layer =  3 | loss = 13753668 | check = False | admissible = True  | valid = False | std_res = [ 5 5 6 5 5 13 12 ]       | tmp_res = [ 5 5 6 5 5 13 12 ]
+layer =  3 | loss = 13639008 | check = True  | admissible = True  | valid = False | std_res = [ 5 9 6 10 10 8 18 ]      | tmp_res = [ 5 9 6 -7 10 8 18 ]
+layer =  3 | loss = 12513858 | check = True  | admissible = True  | valid = False | std_res = [ 0 5 6 5 2 18 10 ]       | tmp_res = [ -28 5 6 5 -17 41 39 ]
+layer =  3 | loss = 11437998 | check = False | admissible = True  | valid = False | std_res = [ 5 0 0 7 17 6 21 ]       | tmp_res = [ 5 11 0 -10 -2 29 21 ]
+layer =  3 | loss = 10160628 | check = False | admissible = True  | valid = False | std_res = [ 2 5 10 0 17 10 14 ]     | tmp_res = [ 9 5 10 0 -2 10 14 ]
+layer =  3 | loss = 8769948  | check = False | admissible = True  | valid = False | std_res = [ 5 0 5 5 4 2 0 ]         | tmp_res = [ 5 11 18 5 4 2 0 ]
+layer =  3 | loss = 5473968  | check = False | admissible = True  | valid = False | std_res = [ 3 5 6 2 11 14 15 ]      | tmp_res = [ 17 5 6 2 -8 14 15 ]
+layer =  3 | loss = 4569948  | check = False | admissible = True  | valid = False | std_res = [ 5 9 6 8 11 9 12 ]       | tmp_res = [ 5 9 6 -9 -8 32 12 ]
+layer =  3 | loss = 4293168  | check = False | admissible = True  | valid = False | std_res = [ 5 0 9 5 4 11 8 ]        | tmp_res = [ 5 11 9 5 4 11 8 ]
+layer =  3 | loss = 2804028  | check = True  | admissible = True  | valid = False | std_res = [ 3 7 6 14 8 6 18 ]       | tmp_res = [ -4 -4 6 14 -11 29 18 ]
+layer =  3 | loss = 2342058  | check = False | admissible = True  | valid = False | std_res = [ 5 4 4 2 4 14 18 ]       | tmp_res = [ 5 4 4 2 4 14 18 ]
+layer =  3 | loss = 953088   | check = False | admissible = True  | valid = False | std_res = [ 3 4 6 0 10 14 3 ]       | tmp_res = [ -25 -7 6 17 10 14 32 ]
+layer =  3 | loss = 796248   | check = False | admissible = True  | valid = False | std_res = [ 5 2 11 2 15 11 24 ]     | tmp_res = [ 5 13 -2 -15 -4 34 24 ]
+layer =  3 | loss = 115638   | check = False | admissible = True  | valid = False | std_res = [ 5 6 3 4 4 17 15 ]       | tmp_res = [ 5 6 3 4 4 17 15 ]
+layer =  4 | loss = 114858   | check = False | admissible = True  | valid = False | std_res = [ 2 7 3 6 3 19 18 ]       | tmp_res = [ 44 40 3 -28 22 -4 -11 ]
+layer =  4 | loss = 112668   | check = False | admissible = True  | valid = False | std_res = [ 3 6 10 9 17 14 3 ]      | tmp_res = [ -4 6 -3 -8 17 14 32 ]
+layer =  4 | loss = 111228   | check = True  | admissible = True  | valid = False | std_res = [ 5 7 0 14 2 0 13 ]       | tmp_res = [ 5 -4 0 14 2 23 13 ]
+layer =  4 | loss = 111108   | check = False | admissible = True  | valid = False | std_res = [ 4 8 10 13 15 18 9 ]     | tmp_res = [ 11 8 -3 -21 -23 41 38 ]
+layer =  4 | loss = 109788   | check = False | admissible = True  | valid = False | std_res = [ 0 8 3 2 6 9 23 ]        | tmp_res = [ 77 30 3 -32 25 -37 -6 ]
+layer =  4 | loss = 107838   | check = True  | admissible = True  | valid = False | std_res = [ 3 5 3 7 13 14 16 ]      | tmp_res = [ 17 5 3 7 -6 14 16 ]
+layer =  4 | loss = 107058   | check = False | admissible = True  | valid = False | std_res = [ 0 6 3 9 12 16 19 ]      | tmp_res = [ 21 6 3 -8 -7 16 19 ]
+layer =  4 | loss = 106818   | check = False | admissible = True  | valid = False | std_res = [ 5 8 10 7 0 6 11 ]       | tmp_res = [ 5 -14 -3 24 0 29 11 ]
+layer =  4 | loss = 106278   | check = True  | admissible = True  | valid = False | std_res = [ 4 7 3 11 11 18 22 ]     | tmp_res = [ -3 18 3 28 -8 41 -7 ]
+layer =  4 | loss = 103668   | check = False | admissible = True  | valid = False | std_res = [ 5 4 6 2 4 7 22 ]        | tmp_res = [ 5 4 -7 2 4 30 22 ]
+layer =  4 | loss = 103098   | check = False | admissible = True  | valid = False | std_res = [ 2 6 8 10 4 12 3 ]       | tmp_res = [ 9 6 8 10 4 12 3 ]
+layer =  4 | loss = 102408   | check = True  | admissible = True  | valid = False | std_res = [ 5 9 7 0 17 12 9 ]       | tmp_res = [ 5 -24 -6 34 -2 35 9 ]
+layer =  4 | loss = 101658   | check = False | admissible = True  | valid = False | std_res = [ 4 7 11 15 8 21 13 ]     | tmp_res = [ 25 18 11 -2 -30 21 13 ]
+layer =  4 | loss = 101598   | check = False | admissible = True  | valid = False | std_res = [ 0 2 3 6 5 7 11 ]        | tmp_res = [ -7 24 3 40 -14 53 -18 ]
+layer =  4 | loss = 99258    | check = True  | admissible = True  | valid = False | std_res = [ 5 5 3 12 2 13 20 ]      | tmp_res = [ 5 -6 3 12 2 13 20 ]
+layer =  4 | loss = 94668    | check = False | admissible = True  | valid = False | std_res = [ 0 2 2 12 10 0 12 ]      | tmp_res = [ 35 24 15 -5 -47 23 12 ]
+layer =  4 | loss = 91698    | check = False | admissible = True  | valid = False | std_res = [ 5 2 9 0 4 20 0 ]        | tmp_res = [ 5 2 -17 0 4 43 29 ]
+layer =  4 | loss = 91458    | check = True  | admissible = True  | valid = False | std_res = [ 3 4 3 15 11 10 21 ]     | tmp_res = [ 3 4 3 -2 11 10 21 ]
+layer =  4 | loss = 91368    | check = True  | admissible = True  | valid = False | std_res = [ 4 2 4 10 16 12 18 ]     | tmp_res = [ -10 2 -9 10 16 35 18 ]
+layer =  4 | loss = 90678    | check = True  | admissible = True  | valid = False | std_res = [ 0 5 3 0 10 12 24 ]      | tmp_res = [ 7 60 3 -34 10 35 -5 ]
+layer =  4 | loss = 89898    | check = True  | admissible = True  | valid = False | std_res = [ 4 6 3 2 9 14 27 ]       | tmp_res = [ 53 6 3 -32 -29 14 27 ]
+layer =  4 | loss = 88728    | check = False | admissible = True  | valid = False | std_res = [ 3 2 3 5 17 17 17 ]      | tmp_res = [ 3 -9 3 22 -2 17 17 ]
+layer =  4 | loss = 87588    | check = True  | admissible = True  | valid = False | std_res = [ 4 6 7 4 17 4 8 ]        | tmp_res = [ 4 6 7 4 17 4 8 ]
+layer =  4 | loss = 85608    | check = False | admissible = True  | valid = False | std_res = [ 5 6 3 13 13 2 0 ]       | tmp_res = [ 5 6 3 13 51 -21 0 ]
+layer =  4 | loss = 82878    | check = False | admissible = True  | valid = False | std_res = [ 5 4 3 3 0 9 25 ]        | tmp_res = [ 5 -18 3 20 0 9 25 ]
+layer =  4 | loss = 81468    | check = False | admissible = True  | valid = False | std_res = [ 2 2 10 4 15 2 7 ]       | tmp_res = [ -19 2 -3 4 34 2 36 ]
+layer =  4 | loss = 81078    | check = False | admissible = True  | valid = False | std_res = [ 4 8 10 5 5 3 23 ]       | tmp_res = [ 11 8 -3 -12 24 3 23 ]
+layer =  4 | loss = 80538    | check = False | admissible = True  | valid = False | std_res = [ 3 7 3 9 16 15 5 ]       | tmp_res = [ 122 18 3 -8 130 -100 -111 ]
+layer =  4 | loss = 78018    | check = False | admissible = True  | valid = False | std_res = [ 3 6 5 5 4 2 8 ]         | tmp_res = [ 17 6 18 22 4 2 -21 ]
+layer =  4 | loss = 75948    | check = False | admissible = True  | valid = False | std_res = [ 5 4 2 9 5 2 26 ]        | tmp_res = [ 5 -84 -24 94 -14 71 -3 ]
+layer =  4 | loss = 73518    | check = False | admissible = True  | valid = False | std_res = [ 4 5 3 10 7 10 3 ]       | tmp_res = [ 11 -6 16 27 7 -13 3 ]
+layer =  4 | loss = 68898    | check = True  | admissible = True  | valid = False | std_res = [ 4 5 11 14 4 13 23 ]     | tmp_res = [ -31 -28 11 48 4 13 23 ]
+layer =  4 | loss = 68208    | check = True  | admissible = True  | valid = False | std_res = [ 0 8 10 4 17 13 0 ]      | tmp_res = [ -91 -3 -3 4 -2 59 87 ]
+layer =  4 | loss = 67758    | check = True  | admissible = True  | valid = False | std_res = [ 5 9 2 13 4 0 14 ]       | tmp_res = [ 5 -2 -37 -4 4 69 43 ]
+layer =  4 | loss = 66798    | check = False | admissible = True  | valid = False | std_res = [ 4 6 4 5 13 6 11 ]       | tmp_res = [ -59 6 -9 -12 32 29 69 ]
+layer =  4 | loss = 66378    | check = False | admissible = True  | valid = False | std_res = [ 4 4 0 10 11 0 26 ]      | tmp_res = [ 32 4 0 10 -8 23 -3 ]
+layer =  4 | loss = 63798    | check = False | admissible = True  | valid = False | std_res = [ 0 9 7 14 15 19 27 ]     | tmp_res = [ 14 9 -6 -20 34 -4 27 ]
+layer =  4 | loss = 55578    | check = False | admissible = True  | valid = False | std_res = [ 5 6 3 5 3 10 14 ]       | tmp_res = [ 5 6 3 22 98 -59 -15 ]
+layer =  4 | loss = 55338    | check = True  | admissible = True  | valid = False | std_res = [ 3 8 10 3 10 0 6 ]       | tmp_res = [ 3 8 -3 20 10 23 6 ]
+layer =  4 | loss = 53928    | check = False | admissible = True  | valid = False | std_res = [ 0 6 4 4 6 16 17 ]       | tmp_res = [ 0 6 4 4 6 16 17 ]
+layer =  4 | loss = 51678    | check = False | admissible = True  | valid = False | std_res = [ 4 0 3 15 17 20 0 ]      | tmp_res = [ -3 22 3 -36 36 -3 29 ]
+layer =  4 | loss = 49338    | check = False | admissible = True  | valid = False | std_res = [ 2 3 3 4 14 3 9 ]        | tmp_res = [ 9 14 3 4 -5 26 9 ]
+layer =  4 | loss = 46218    | check = False | admissible = True  | valid = False | std_res = [ 4 7 3 12 10 11 21 ]     | tmp_res = [ 4 7 3 -5 10 11 21 ]
+layer =  4 | loss = 45258    | check = False | admissible = True  | valid = False | std_res = [ 3 4 5 4 0 17 18 ]       | tmp_res = [ 17 15 5 4 -38 40 18 ]
+layer =  4 | loss = 42828    | check = False | admissible = True  | valid = False | std_res = [ 2 5 6 5 2 2 24 ]        | tmp_res = [ -40 -6 -33 22 40 71 24 ]
+layer =  4 | loss = 42378    | check = False | admissible = True  | valid = False | std_res = [ 0 6 11 14 8 12 9 ]      | tmp_res = [ -91 6 -15 -20 46 35 96 ]
+layer =  4 | loss = 39618    | check = False | admissible = True  | valid = False | std_res = [ 5 7 7 8 3 12 4 ]        | tmp_res = [ 5 18 -6 -26 22 12 33 ]
+layer =  4 | loss = 36078    | check = False | admissible = True  | valid = False | std_res = [ 0 9 3 4 16 14 2 ]       | tmp_res = [ 28 9 3 4 -3 14 2 ]
+layer =  4 | loss = 35688    | check = False | admissible = True  | valid = False | std_res = [ 2 4 3 5 6 15 18 ]       | tmp_res = [ 2 4 3 5 6 15 18 ]
+layer =  4 | loss = 29838    | check = False | admissible = True  | valid = False | std_res = [ 4 6 3 3 8 7 26 ]        | tmp_res = [ -17 28 3 -14 8 53 -3 ]
+layer =  4 | loss = 24108    | check = True  | admissible = True  | valid = False | std_res = [ 0 7 6 2 16 4 9 ]        | tmp_res = [ -7 -15 -7 36 16 27 9 ]
+layer =  4 | loss = 23328    | check = False | admissible = True  | valid = False | std_res = [ 4 8 6 4 15 6 12 ]       | tmp_res = [ 18 8 6 4 -23 29 12 ]
+layer =  4 | loss = 20478    | check = True  | admissible = True  | valid = False | std_res = [ 3 7 3 10 15 8 4 ]       | tmp_res = [ -4 18 3 -7 34 8 4 ]
+layer =  4 | loss = 19698    | check = True  | admissible = True  | valid = False | std_res = [ 0 8 3 12 14 10 7 ]      | tmp_res = [ -7 30 3 -56 52 -13 36 ]
+layer =  4 | loss = 14658    | check = False | admissible = True  | valid = False | std_res = [ 0 6 7 4 9 7 13 ]        | tmp_res = [ 0 6 7 4 -10 30 13 ]
+layer =  4 | loss = 14478    | check = False | admissible = True  | valid = False | std_res = [ 2 2 9 11 0 11 7 ]       | tmp_res = [ 9 2 9 11 0 11 7 ]
+layer =  4 | loss = 4758     | check = False | admissible = True  | valid = False | std_res = [ 5 6 0 15 8 20 2 ]       | tmp_res = [ -9 6 0 -2 8 20 31 ]
+layer =  4 | loss = 4188     | check = False | admissible = True  | valid = False | std_res = [ 2 8 2 6 8 2 12 ]        | tmp_res = [ 2 19 2 -11 8 25 12 ]
+layer =  4 | loss = 1998     | check = True  | admissible = True  | valid = False | std_res = [ 3 7 9 9 3 20 26 ]       | tmp_res = [ 17 18 9 -8 22 -3 -3 ]
+layer =  5 | loss = 1878     | check = True  | admissible = True  | valid = False | std_res = [ 2 8 6 8 16 15 22 ]      | tmp_res = [ 9 74 45 8 -22 -31 -7 ]
+layer =  5 | loss = 1848     | check = False | admissible = True  | valid = False | std_res = [ 0 0 2 12 5 8 21 ]       | tmp_res = [ 56 -22 15 29 -90 31 21 ]
+layer =  5 | loss = 1788     | check = True  | admissible = True  | valid = False | std_res = [ 3 6 7 3 2 17 19 ]       | tmp_res = [ -25 28 -6 -14 97 -6 -10 ]
+layer =  5 | loss = 1698     | check = True  | admissible = True  | valid = False | std_res = [ 4 4 8 15 7 19 16 ]      | tmp_res = [ 109 70 21 -104 -12 -27 -13 ]
+layer =  5 | loss = 1668     | check = True  | admissible = True  | valid = False | std_res = [ 2 7 4 2 15 12 15 ]      | tmp_res = [ 51 -48 17 104 -23 -11 -43 ]
+layer =  5 | loss = 1608     | check = True  | admissible = True  | valid = False | std_res = [ 5 2 9 10 12 21 13 ]     | tmp_res = [ 47 2 -4 -7 31 -2 -16 ]
+layer =  5 | loss = 1488     | check = True  | admissible = True  | valid = False | std_res = [ 4 3 6 9 6 16 9 ]        | tmp_res = [ 123 36 19 -8 -51 -7 -49 ]
+layer =  5 | loss = 1458     | check = False | admissible = True  | valid = False | std_res = [ 2 6 2 13 14 9 8 ]       | tmp_res = [ 44 72 15 -38 -5 9 -21 ]
+layer =  5 | loss = 1428     | check = True  | admissible = True  | valid = False | std_res = [ 0 9 11 0 3 2 7 ]        | tmp_res = [ -28 42 11 -68 22 25 36 ]
+layer =  5 | loss = 1368     | check = False | admissible = True  | valid = False | std_res = [ 3 4 3 8 0 11 5 ]        | tmp_res = [ -109 48 -36 -26 247 -12 -24 ]
+layer =  5 | loss = 1278     | check = True  | admissible = True  | valid = False | std_res = [ 4 2 4 3 5 13 2 ]        | tmp_res = [ -129 -42 17 88 100 -79 89 ]
+layer =  5 | loss = 858      | check = True  | admissible = True  | valid = True  | std_res = [ 4 0 0 8 3 7 17 ]        | tmp_res = [ -73 66 13 -128 22 53 75 ]
+layer =  5 | loss = 828      | check = True  | admissible = True  | valid = True  | std_res = [ 2 3 9 12 11 0 16 ]      | tmp_res = [ 107 -30 -30 -5 49 0 -42 ]
+layer =  5 | loss = 618      | check = True  | admissible = True  | valid = True  | std_res = [ 2 2 7 6 10 20 9 ]       | tmp_res = [ -33 2 33 108 10 -3 -49 ]
+layer =  5 | loss = 348      | check = True  | admissible = True  | valid = True  | std_res = [ 5 7 10 8 6 3 0 ]        | tmp_res = [ -23 -81 -16 76 25 49 0 ]
+layer =  5 | loss = 228      | check = True  | admissible = True  | valid = True  | std_res = [ 4 8 7 7 0 21 25 ]       | tmp_res = [ 25 41 7 -27 0 21 -4 ]
+layer =  5 | loss = 198      | check = True  | admissible = True  | valid = True  | std_res = [ 2 0 3 11 8 14 24 ]      | tmp_res = [ 23 0 3 79 46 -9 -63 ]
+layer =  5 | loss = 138      | check = True  | admissible = True  | valid = True  | std_res = [ 5 6 8 2 5 0 22 ]        | tmp_res = [ 75 72 21 -32 24 -23 -65 ]
+layer =  5 | loss = 108      | check = True  | admissible = True  | valid = True  | std_res = [ 3 9 4 6 13 16 21 ]      | tmp_res = [ 17 207 -9 -470 241 -168 195 ]
